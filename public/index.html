@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#161b2c">
+<meta name="robots" content="noindex">
+<title>Two Seats</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="lobby" class="lobby" hidden>
+  <form id="join" class="ticket">
+    <h1>Two Seats</h1>
+    <p>Movies and YouTube, in step, wherever you both are.</p>
+    <label id="password-row">Room password
+      <input id="password" type="password" autocomplete="current-password">
+    </label>
+    <fieldset class="who">
+      <legend>Who's sitting down?</legend>
+      <div class="row">
+        <button type="button" data-who="Kayne"><i></i>Kayne</button>
+        <button type="button" data-who="Renee"><i></i>Renee</button>
+      </div>
+    </fieldset>
+    <p id="join-error" class="error" role="alert"></p>
+  </form>
+</main>
+
+<div id="app" class="app" hidden>
+  <section id="theater" class="theater" aria-label="Player">
+    <header class="top">
+      <strong id="now-title" class="now-title"></strong>
+      <ul id="seats" class="seats" aria-label="Who's here"></ul>
+    </header>
+
+    <div id="screen" class="screen">
+      <video id="movie" playsinline preload="auto" hidden></video>
+      <div id="youtube" class="youtube" hidden></div>
+      <div id="empty" class="empty">
+        <h2>Nothing on yet</h2>
+        <p>Paste a YouTube link or pick one of your movies.</p>
+        <div class="row">
+          <button class="primary" data-open="queue">Add from YouTube</button>
+          <button data-open="movies">Browse movies</button>
+        </div>
+      </div>
+      <button id="tap" class="tap" hidden>Tap to start watching</button>
+      <div id="reactions" class="reactions" aria-hidden="true"></div>
+      <div id="toasts" class="toasts" role="status"></div>
+    </div>
+
+    <div id="waiting" class="waiting" hidden>
+      <span id="waiting-text"></span>
+      <button id="keep-going">Don't wait</button>
+    </div>
+
+    <div class="controls" id="controls">
+      <div class="scrub">
+        <input id="seek" class="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position">
+        <span id="time" class="time">0:00 / 0:00</span>
+      </div>
+      <div class="buttons">
+        <button id="back" class="icon" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M7 2v4.5h4.5"/></svg><small>10</small></button>
+        <button id="toggle" class="icon big" aria-label="Play"><svg viewBox="0 0 24 24"><path id="toggle-path" d="M7 4l13 8-13 8z" class="fill"/></svg></button>
+        <button id="forward" class="icon" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M17 2v4.5h-4.5"/></svg><small>10</small></button>
+        <span class="spacer"></span>
+        <label id="volume-row" class="volume" aria-label="Volume">
+          <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" class="fill"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
+          <input id="volume" type="range" min="0" max="1" step="0.05" value="1">
+        </label>
+        <select id="subs" aria-label="Subtitles" hidden></select>
+        <select id="quality" aria-label="Quality" hidden>
+          <option value="high">HD</option>
+          <option value="low">Saver</option>
+        </select>
+        <button id="next" class="icon" aria-label="Next in queue" hidden><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z" class="fill"/><path d="M18 5v14"/></svg></button>
+        <button id="full" class="icon" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-chat" aria-controls="panel-chat">Chat</button>
+      <button role="tab" id="tab-queue" aria-controls="panel-queue">Queue</button>
+      <button role="tab" id="tab-movies" aria-controls="panel-movies">Movies</button>
+    </nav>
+
+    <section id="panel-chat" class="panel" role="tabpanel" aria-labelledby="tab-chat">
+      <ol id="messages" class="messages"></ol>
+      <div id="emoji" class="emoji" aria-label="Send a reaction"></div>
+      <form id="chat-form" class="row">
+        <input id="chat-text" maxlength="1000" placeholder="Say something" aria-label="Message" autocomplete="off" enterkeyhint="send">
+        <button class="primary">Send</button>
+      </form>
+    </section>
+
+    <section id="panel-queue" class="panel" role="tabpanel" aria-labelledby="tab-queue" hidden>
+      <form id="yt-form" class="stack">
+        <input id="yt-link" placeholder="Paste a YouTube link" aria-label="YouTube link" inputmode="url" autocomplete="off" autocapitalize="off">
+        <div class="row">
+          <button class="primary" value="now">Play now</button>
+          <button value="later">Add to queue</button>
+        </div>
+      </form>
+      <ol id="queue" class="list"></ol>
+    </section>
+
+    <section id="panel-movies" class="panel" role="tabpanel" aria-labelledby="tab-movies" hidden>
+      <label class="drop" id="drop">
+        <input id="files" type="file" multiple accept="video/*,.mkv,.avi,.ts,.m2ts,.flv,.wmv,.srt,.vtt">
+        <span>Add movies or subtitles</span>
+        <small>Give subtitles the same file name as the movie.</small>
+      </label>
+      <ul id="uploads" class="list"></ul>
+      <ul id="movies" class="list"></ul>
+    </section>
+  </aside>
+</div>
+
+<div id="offline" class="offline" role="status" hidden>Reconnecting…</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

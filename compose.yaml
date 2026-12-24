@@ -1,0 +1,25 @@
+services:
+  two-seats:
+    build: .
+    init: true
+    user: "${UID:-1000}:${GID:-1000}"
+    restart: unless-stopped
+    # Only this computer can reach the port. A tunnel running here can still use it.
+    ports:
+      - "${BIND:-127.0.0.1}:${PORT:-8080}:8080"
+    volumes:
+      - ./movies:/movies
+      - ./data:/data
+
+  # Gives the room an https link without installing anything on this computer.
+  tunnel:
+    image: tailscale/tailscale:stable
+    network_mode: "service:two-seats"
+    restart: unless-stopped
+    depends_on:
+      - two-seats
+    # Run the service directly: the image's own startup script replaces the
+    # sign-in link every 60 seconds.
+    entrypoint: ["tailscaled", "--tun=userspace-networking", "--statedir=/var/lib/tailscale"]
+    volumes:
+      - ./data/tailscale:/var/lib/tailscale

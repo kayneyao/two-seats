@@ -1,0 +1,5 @@
+node_modules/
+movies/*
+!movies/.gitkeep
+data/*
+!data/.gitkeep
